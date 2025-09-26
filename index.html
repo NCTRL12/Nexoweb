@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>NexoWeb — Webs económicas y profesionales</title>
+
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+  /* Reset + base */
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Montserrat',sans-serif}
+  html,body{height:100%}
+  body{background:#000;color:#fff;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+  a{color:#00d65f}
+  /* Nav */
+  header{position:sticky;top:0;background:#0b0b0b;border-bottom:1px solid rgba(0,214,95,0.06);display:flex;align-items:center;justify-content:space-between;padding:14px 20px;z-index:100}
+  .brand{font-weight:800;color:#fff}
+  .brand .accent{color:#00d65f}
+  nav ul{display:flex;gap:18px;list-style:none}
+  nav a{color:#e8fef0;text-decoration:none;padding:6px 8px;border-radius:6px}
+  nav a.active{background:rgba(0,214,95,0.08);color:#00ff97}
+  .userBadge{color:#00ff97;font-weight:700;font-size:0.95rem}
+  .small{color:#bfeed0;font-size:0.95rem}
+
+  /* Layout */
+  main{max-width:1100px;margin:28px auto;padding:0 18px}
+  section{display:none}
+  section.active{display:block;padding:18px 0}
+  h1,h2{color:#00ff97;margin-bottom:12px}
+  p.lead{color:#d8ffdf;margin-bottom:18px}
+
+  /* Cards / login */
+  .card{background:#0a0a0a;border:1px solid rgba(0,214,95,0.06);padding:18px;border-radius:12px}
+  .grid{display:flex;gap:20px;align-items:flex-start}
+  .col{flex:1}
+  #loginCard input, .plan input, .contact input, .contact textarea {width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#fff;margin-top:10px}
+  .row{display:flex;gap:10px}
+  .btn{background:#00d65f;color:#000;border:none;padding:10px 12px;border-radius:8px;font-weight:700;cursor:pointer;transition:transform .12s ease}
+  .btn:hover{transform:translateY(-2px)}
+  .btn.secondary{background:transparent;color:#00d65f;border:1px solid rgba(0,214,95,0.12)}
+  .muted{color:#bfeed0;font-size:0.92rem}
+
+  /* Plan cards */
+  .plans{display:flex;gap:18px;flex-wrap:wrap;margin-top:16px}
+  .plan{min-width:240px;flex:1;background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);padding:16px;border-radius:10px;border:1px solid rgba(0,214,95,0.06)}
+  .price{font-size:20px;font-weight:900;color:#fff;margin-top:6px}
+
+  /* Chat (IA) */
+  #chatWidget{position:fixed;right:18px;bottom:18px;width:320px;max-height:440px;background:#0a0a0a;border:2px solid rgba(0,214,95,0.12);border-radius:12px;display:flex;flex-direction:column;overflow:hidden;z-index:200}
+  #chatHeader{padding:10px 12px;background:linear-gradient(90deg,#001a09,transparent);display:flex;align-items:center;gap:10px}
+  #chatMessages{padding:12px;overflow:auto;flex:1;color:#dfffe6}
+  .msg.user{text-align:right;color:#b9ffd7;margin:6px 0}
+  .msg.bot{text-align:left;color:#fff;margin:6px 0}
+  #chatInput{border-top:1px solid rgba(0,214,95,0.06);display:flex;padding:8px;background:#000}
+  #chatInput input{flex:1;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:#fff;margin-right:8px}
+
+  /* App install / download */
+  .appActions{display:flex;gap:8px;align-items:center;margin-top:12px}
+
+  /* Footer */
+  footer{padding:24px 0;text-align:center;color:#9fe6c4;font-size:0.9rem}
+
+  /* Responsive */
+  @media(max-width:900px){
+    .grid{flex-direction:column}
+    #chatWidget{right:10px;left:10px;width:auto}
+    nav ul{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div style="display:flex;gap:18px;align-items:center">
+    <div class="brand"><span class="accent">Nexo</span>Web</div>
+    <nav>
+      <ul id="navLinks">
+        <li><a href="#" data-section="inicio" class="active" onclick="navigate(event)">Inicio</a></li>
+        <li><a href="#" data-section="planes" onclick="navigate(event)">Planes</a></li>
+        <li><a href="#" data-section="contacto" onclick="navigate(event)">Contacto</a></li>
+      </ul>
+    </nav>
+  </div>
+
+  <div style="display:flex;gap:12px;align-items:center">
+    <div class="userBadge" id="userBadge">Invitado</div>
+    <button class="btn secondary" id="installBtn" style="display:none">Instalar App</button>
+    <button class="btn secondary" id="downloadAppBtn">Descargar App</button>
+  </div>
+</header>
+
+<main>
+  <!-- INICIO -->
+  <section id="inicio" class="active">
+    <div class="grid">
+      <div class="col">
+        <h1>Tu web lista, rápida y económica</h1>
+        <p class="lead">Empieza con NexoWeb: webs modernas, optimizadas para vender y crecer. Sin líos, sin costes iniciales.</p>
+
+        <div id="loginCard" class="card" style="max-width:480px">
+          <h3 style="color:#fff">Acceso</h3>
+          <div class="muted">Regístrate o inicia sesión para solicitar una web o usar cupones.</div>
+
+          <input id="inpName" placeholder="Usuario (ej: fran)">
+          <input id="inpPass" placeholder="Contraseña" type="password">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px">
+            <label style="cursor:pointer;color:#00ff97;font-weight:600"><input id="showPw" type="checkbox" style="margin-right:8px" onchange="togglePw()"> Mostrar contraseña</label>
+            <div class="muted" id="loggedMsg"></div>
+          </div>
+
+          <div style="display:flex;gap:10px;margin-top:12px">
+            <button class="btn" onclick="register()">Registrarme</button>
+            <button class="btn secondary" onclick="login()">Iniciar sesión</button>
+          </div>
+
+          <div style="margin-top:10px" class="muted">¿Problemas? Contacta: <a href="mailto:nexowebinfo054@gmail.com">nexowebinfo054@gmail.com</a></div>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="card">
+          <h3 style="color:#fff">Ventajas</h3>
+          <ul class="muted">
+            <li>Webs optimizadas, responsive y listas para vender.</li>
+            <li>Gestión de cupones privada para negociar precios con empresas.</li>
+            <li>Pago vía PayPal (se configura cuando tengas cuenta).</li>
+          </ul>
+
+          <div style="margin-top:12px" class="appActions">
+            <button class="btn" onclick="promptInstall()">Instalar como App (PWA)</button>
+            <button class="btn secondary" onclick="downloadApp()">Descargar App / Instrucciones</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLANES -->
+  <section id="planes">
+    <h2>Planes</h2>
+    <p class="muted">Elige y aplica un cupón si tienes uno. Todos los cupones descuentan 60%.</p>
+
+    <div class="plans">
+      <div class="plan card">
+        <h3>Básico</h3>
+        <div class="price">50 €</div>
+        <p class="muted">Landing page sencilla</p>
+        <input class="couponInput" placeholder="Código descuento (privado)" data-price="50">
+        <p class="muted">Precio final: <span class="finalPrice">50 €</span></p>
+        <button class="btn" onclick="applyCoupon(this)">Aplicar cupón</button>
+        <button class="btn secondary" onclick="buyPlan('Básico',50)">Solicitar / Pagar</button>
+      </div>
+
+      <div class="plan card">
+        <h3>Medio</h3>
+        <div class="price">80 €</div>
+        <p class="muted">Hasta 5 páginas y personalización</p>
+        <input class="couponInput" placeholder="Código descuento (privado)" data-price="80">
+        <p class="muted">Precio final: <span class="finalPrice">80 €</span></p>
+        <button class="btn" onclick="applyCoupon(this)">Aplicar cupón</button>
+        <button class="btn secondary" onclick="buyPlan('Medio',80)">Solicitar / Pagar</button>
+      </div>
+
+      <div class="plan card">
+        <h3>Pro</h3>
+        <div class="price">100 €</div>
+        <p class="muted">Tienda online básica + funciones</p>
+        <input class="couponInput" placeholder="Código descuento (privado)" data-price="100">
+        <p class="muted">Precio final: <span class="finalPrice">100 €</span></p>
+        <button class="btn" onclick="applyCoupon(this)">Aplicar cupón</button>
+        <button class="btn secondary" onclick="buyPlan('Pro',100)">Solicitar / Pagar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACTO -->
+  <section id="contacto">
+    <h2>Contacto</h2>
+    <div class="card" style="max-width:760px">
+      <p class="muted">Escríbenos en <a href="mailto:nexowebinfo054@gmail.com">nexowebinfo054@gmail.com</a> o usa el formulario:</p>
+      <input id="contactName" placeholder="Tu nombre">
+      <input id="contactEmail" placeholder="Tu email">
+      <textarea id="contactMsg" rows="4" placeholder="Mensaje" style="width:100%;margin-top:10px;padding:10px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.04);color:#fff"></textarea>
+      <div style="display:flex;gap:10px;margin-top:10px">
+        <button class="btn" onclick="sendContact()">Enviar mensaje</button>
+        <button class="btn secondary" onclick="window.location='mailto:nexowebinfo054@gmail.com'">Abrir Gmail</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Chat widget (mini IA) -->
+<div id="chatWidget" aria-live="polite">
+  <div id="chatHeader" style="display:flex;align-items:center;gap:8px">
+    <div style="width:10px;height:10px;background:#00ff97;border-radius:50%"></div>
+    <div style="font-weight:700">NexoWeb IA</div>
+    <div style="margin-left:auto;padding-right:8px;color:#bfeed0;font-size:0.9rem">Respuestas rápidas</div>
+  </div>
+  <div id="chatMessages"></div>
+  <div id="chatInput">
+    <input id="chatText" placeholder="Pregunta sobre planes, cupones, contacto..." onkeypress="if(event.key==='Enter'){chatSend()}">
+    <button class="btn" onclick="chatSend()">Enviar</button>
+  </div>
+</div>
+
+<footer>
+  <div class="muted">NexoWeb — Demo listo para clientes • Si quieres integración real de pagos o backend te lo preparo.</div>
+</footer>
+
+<script>
+/* ===========================
+   INICIALIZACIONES / NAV
+   =========================== */
+const sections = document.querySelectorAll('section')
+const navLinks = document.querySelectorAll('nav a, header nav ul li a')
+function navigate(e){
+  e.preventDefault()
+  const target = e.currentTarget.getAttribute('data-section')
+  showSection(target)
+}
+function showSection(id){
+  sections.forEach(s=>s.classList.remove('active'))
+  document.getElementById(id).classList.add('active')
+  document.querySelectorAll('#navLinks a').forEach(a=>a.classList.remove('active'))
+  document.querySelectorAll('#navLinks a').forEach(a=>{ if(a.dataset.section===id) a.classList.add('active') })
+  window.scrollTo({top:0,behavior:'smooth'})
+}
+
+/* ===========================
+   AUTH (localStorage)
+   =========================== */
+const USERS_KEY = 'nexoweb_users_v1';
+const LOGGED_KEY = 'nexoweb_logged_v1';
+let users = JSON.parse(localStorage.getItem(USERS_KEY) || '{}')
+let logged = localStorage.getItem(LOGGED_KEY) || null
+const userBadge = document.getElementById('userBadge')
+const loggedMsg = document.getElementById('loggedMsg')
+
+function refreshUserUI(){
+  if(logged){ userBadge.textContent = 'Conectado como ' + logged; loggedMsg.textContent = 'Conectado' }
+  else { userBadge.textContent = 'Invitado'; loggedMsg.textContent = '' }
+}
+refreshUserUI()
+
+function togglePw(){ const el = document.getElementById('inpPass'); el.type = el.type === 'password' ? 'text' : 'password' }
+
+function register(){
+  const name = document.getElementById('inpName').value.trim()
+  const pass = document.getElementById('inpPass').value
+  if(!name || !pass){ alert('Rellena usuario y contraseña'); return }
+  if(users[name]){ alert('Usuario ya existe'); return }
+  users[name] = { pass }
+  localStorage.setItem(USERS_KEY, JSON.stringify(users))
+  alert('Registro correcto. Ahora inicia sesión.')
+}
+
+function login(){
+  const name = document.getElementById('inpName').value.trim()
+  const pass = document.getElementById('inpPass').value
+  if(!name || !pass){ alert('Rellena usuario y contraseña'); return }
+  if(users[name] && users[name].pass === pass){
+    logged = name
+    localStorage.setItem(LOGGED_KEY, logged)
+    refreshUserUI()
+    alert('Sesión iniciada como ' + logged)
+  } else alert('Credenciales inválidas')
+}
+
+/* ===========================
+   COUPONES (privados) - 300
+   =========================== */
+const coupons = [
+  "NX001","NX002","NX003","NX004","NX005","NX006","NX007","NX008","NX009","NX010",
+  "NX011","NX012","NX013","NX014","NX015","NX016","NX017","NX018","NX019","NX020",
+  "NX021","NX022","NX023","NX024","NX025","NX026","NX027","NX028","NX029","NX030",
+  "NX031","NX032","NX033","NX034","NX035","NX036","NX037","NX038","NX039","NX040",
+  "NX041","NX042","NX043","NX044","NX045","NX046","NX047","NX048","NX049","NX050",
+  "NX051","NX052","NX053","NX054","NX055","NX056","NX057","NX058","NX059","NX060",
+  "NX061","NX062","NX063","NX064","NX065","NX066","NX067","NX068","NX069","NX070",
+  "NX071","NX072","NX073","NX074","NX075","NX076","NX077","NX078","NX079","NX080",
+  "NX081","NX082","NX083","NX084","NX085","NX086","NX087","NX088","NX089","NX090",
+  "NX091","NX092","NX093","NX094","NX095","NX096","NX097","NX098","NX099","NX100",
+  "NX101","NX102","NX103","NX104","NX105","NX106","NX107","NX108","NX109","NX110",
+  "NX111","NX112","NX113","NX114","NX115","NX116","NX117","NX118","NX119","NX120",
+  "NX121","NX122","NX123","NX124","NX125","NX126","NX127","NX128","NX129","NX130",
+  "NX131","NX132","NX133","NX134","NX135","NX136","NX137","NX138","NX139","NX140",
+  "NX141","NX142","NX143","NX144","NX145","NX146","NX147","NX148","NX149","NX150",
+  "NX151","NX152","NX153","NX154","NX155","NX156","NX157","NX158","NX159","NX160",
+  "NX161","NX162","NX163","NX164","NX165","NX166","NX167","NX168","NX169","NX170",
+  "NX171","NX172","NX173","NX174","NX175","NX176","NX177","NX178","NX179","NX180",
+  "NX181","NX182","NX183","NX184","NX185","NX186","NX187","NX188","NX189","NX190",
+  "NX191","NX192","NX193","NX194","NX195","NX196","NX197","NX198","NX199","NX200",
+  "NX201","NX202","NX203","NX204","NX205","NX206","NX207","NX208","NX209","NX210",
+  "NX211","NX212","NX213","NX214","NX215","NX216","NX217","NX218","NX219","NX220",
+  "NX221","NX222","NX223","NX224","NX225","NX226","NX227","NX228","NX229","NX230",
+  "NX231","NX232","NX233","NX234","NX235","NX236","NX237","NX238","NX239","NX240",
+  "NX241","NX242","NX243","NX244","NX245","NX246","NX247","NX248","NX249","NX250",
+  "NX251","NX252","NX253","NX254","NX255","NX256","NX257","NX258","NX259","NX260",
+  "NX261","NX262","NX263","NX264","NX265","NX266","NX267","NX268","NX269","NX270",
+  "NX271","NX272","NX273","NX274","NX275","NX276","NX277","NX278","NX279","NX280",
+  "NX281","NX282","NX283","NX284","NX285","NX286","NX287","NX288","NX289","NX290",
+  "NX291","NX292","NX293","NX294","NX295","NX296","NX297","NX298","NX299","NX300"
+];
+
+function applyCoupon(btn){
+  const plan = btn.closest('.plan')
+  const input = plan.querySelector('.couponInput')
+  const price = parseFloat(input.dataset.price)
+  const code = input.value.trim().toUpperCase()
+  if(!code){ alert('Introduce un código'); return }
+  if(coupons.includes(code)){
+    const final = Math.round(price * 0.4 * 100) / 100
+    plan.querySelector('.finalPrice').textContent = final + ' €'
+    alert('Cupón válido — 60% aplicado. Precio final: ' + final + ' €')
+  } else alert('Cupón inválido')
+}
+
+/* ===========================
+   SIMULACIÓN DE "COMPRA" (solo registro de solicitud)
+   =========================== */
+function buyPlan(name, basePrice){
+  if(!logged){ alert('Primero inicia sesión o regístrate'); showSection('inicio'); return }
+  // calcular precio (si el usuario puso cupón)
+  const planEls = Array.from(document.querySelectorAll('.plan'))
+  const planEl = planEls.find(p => p.querySelector('h3').innerText.includes(name))
+  let price = basePrice
+  const code = planEl.querySelector('.couponInput').value.trim().toUpperCase()
+  let valid = false
+  if(code && coupons.includes(code)){ price = Math.round(price * 0.4 * 100) / 100; valid = true }
+  // crear "pedido" local (para demo)
+  const orders = JSON.parse(localStorage.getItem('nexoweb_orders_v1')||'[]')
+  const order = { id: 'ORD-'+Date.now(), user: logged, email: logged + '@demo.local', plan: name, basePrice, finalPrice: price, coupon: code || null, couponValid: valid, createdAt: new Date().toISOString() }
+  orders.unshift(order)
+  localStorage.setItem('nexoweb_orders_v1', JSON.stringify(orders))
+  alert('Pedido registrado. Te llegará un email (demo). ID: ' + order.id + '\nPrecio: ' + price + ' €')
+  // en producción aquí llamarías a tu backend / PayPal
+}
+
+/* ===========================
+   CONTACT FORM (demo)
+   =========================== */
+function sendContact(){
+  const name = document.getElementById('contactName').value.trim()
+  const email = document.getElementById('contactEmail').value.trim()
+  const msg = document.getElementById('contactMsg').value.trim()
+  if(!name||!email||!msg){ alert('Rellena todos los campos'); return }
+  // guardamos localmente (demo)
+  const messages = JSON.parse(localStorage.getItem('nexoweb_contacts_v1')||'[]')
+  messages.unshift({id:'MSG-'+Date.now(), name, email, msg, at:new Date().toISOString()})
+  localStorage.setItem('nexoweb_contacts_v1', JSON.stringify(messages))
+  alert('Mensaje enviado. Te contestaremos por email (demo).')
+  document.getElementById('contactName').value='';document.getElementById('contactEmail').value='';document.getElementById('contactMsg').value=''
+}
+
+/* ===========================
+   MINI-IA RESPUESTAS
+   =========================== */
+const faq = {
+  'básico':'El plan básico cuesta 50 € e incluye una landing page con diseño responsive.',
+  'medio':'El plan medio cuesta 80 € e incluye hasta 5 páginas y ajustes básicos.',
+  'pro':'El plan pro cuesta 100 € e incluye tienda online básica y funciones extra.',
+  'cupón':'Introduce tu código en el campo "Código descuento" y se aplicará un 60% de descuento si es válido.',
+  'contacto':'Escríbenos a nexowebinfo054@gmail.com o usa el formulario en la pestaña Contacto.'
+}
+function chatSend(){
+  const txt = document.getElementById('chatText').value.trim()
+  if(!txt) return
+  const messages = document.getElementById('chatMessages')
+  messages.innerHTML += `<div class="msg user">Tú: ${escapeHtml(txt)}</div>`
+  let reply = 'No entendí tu pregunta. Escríbenos a nexowebinfo054@gmail.com'
+  for(const k of Object.keys(faq)){
+    if(txt.toLowerCase().includes(k)){ reply = faq[k]; break }
+  }
+  messages.innerHTML += `<div class="msg bot">NexoWeb IA: ${escapeHtml(reply)}</div>`
+  document.getElementById('chatText').value=''
+  messages.scrollTop = messages.scrollHeight
+}
+function escapeHtml(s){ return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])) }
+
+/* ===========================
+   PWA INSTALL & "Descargar App"
+   =========================== */
+let deferredPrompt = null
+const installBtn = document.getElementById('installBtn')
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault()
+  deferredPrompt = e
+  installBtn.style.display = 'inline-block'
+})
+installBtn.addEventListener('click', async () => {
+  if(!deferredPrompt) return
+  deferredPrompt.prompt()
+  const { outcome } = await deferredPrompt.userChoice
+  if(outcome === 'accepted') console.log('Usuario instaló la app')
+  deferredPrompt = null
+  installBtn.style.display = 'none'
+})
+
+function promptInstall(){ if(deferredPrompt){ deferredPrompt.prompt() } else alert('Tu navegador no permite instalación directa. Puedes descargar la app con el otro botón.') }
+
+/* Descargar "app" (instrucciones / recursos) */
+function downloadApp(){
+  // generamos un README / paquete básico para descargar (placeholder)
+  const content = [
+    'NexoWeb - App (placeholder)',
+    '',
+    'Esto es un paquete con instrucciones para la app de NexoWeb.',
+    '',
+    'Para generar una app nativa (APK/IPA) ponte en contacto con el desarrollador.',
+    '',
+    'Instrucciones rápidas:',
+    '- Para Android: podemos generar un APK con Capacitor/Expo.',
+    '- Para iOS: requiere cuenta Apple Developer y paquete nativo.',
+    '',
+    'Contacto: nexowebinfo054@gmail.com'
+  ].join('\n')
+  const blob = new Blob([content], {type:'text/plain'})
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = 'NexoWeb-App-Instructions.txt'
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
+/* ===========================
+   UTIL: iniciar UI
+   =========================== */
+(function init(){
+  // inicializar usuario UI
+  if(localStorage.getItem(LOGGED_KEY)){
+    logged = localStorage.getItem(LOGGED_KEY)
+    refreshUserUI()
+  }
+  // mostrar Install button solo si beforeinstallprompt capturado
+  // (handled by event listener)
+})()
+</script>
+</body>
+</html>
